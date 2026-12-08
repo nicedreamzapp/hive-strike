@@ -68,7 +68,8 @@ function endRun(){clearCheckpoint();statSave();if(dailyRun&&score>dailyBest())lo
 
 // the game-over card: when the run ended (taps are ignored for OVER_LOCK frames so a thumb that was
 // still dodging can't restart by accident), whether it beat the high score, and the Bug-Dex cards it found
-const OVER_LOCK=60,OVERB={x:W/2-80,y:410,w:160,h:38};let overT=-1e9,overBest=false,overDex=0,runDex0=0;
+const OVER_LOCK=60,OVERB={x:W/2-80,y:410,w:160,h:38};let overT=-1e9,overBest=false,overDex=0,runDex0=0,overDaily=false;
+const overLocked=()=>state==='over'&&t-overT<OVER_LOCK;
 const dexFound=()=>{try{return DEX.filter(d=>d.n()>0).length;}catch(e){return 0;}};
 function start(){clearCheckpoint();runDex0=dexFound();STAT.runs++;statSave();learned.clear();POPS.length=0;ann=null;hitstop=0;slowmo=0;frenzy=0;frenzyKills=0;collapse=0;blackout=0;blackoutStage=0;factT=0;chain=0;chainT=0;chainBest=0;grazed=0;nextExt=0;state='play';score=0;stage=startStage;stageT=0;loop=0;bossAlive=false;boss=null;bullets=[];ebullets=[];enemies=[];pickups=[];parts=[];Object.assign(P,{x:W/2,y:H-100,lives:5,wpn:'honey',lvl:1,bombs:3,inv:120,fireT:0,dead:0,webbed:0});
  dailyRun=wantDaily?dayKey():null;wantDaily=false;
@@ -76,7 +77,7 @@ function start(){clearCheckpoint();runDex0=dexFound();STAT.runs++;statSave();lea
  if(dailyRun)stage=1;                                  // a daily score means nothing unless everyone starts at the door
  if(MODS.guard)P.bombs=DIFF.bombCap();if(MODS.nobomb)P.bombs=0;
  // world 1 gives one extra bomb so the Hornet Queen isn't a wall for a brand-new player (12/8)
- else if(stage===1)P.bombs=Math.min(DIFF.bombCap(),P.bombs+1);
+ else if(stage===1&&!dailyRun)P.bombs=Math.min(DIFF.bombCap(),P.bombs+1);   // daily scores stay comparable
  bossWarn=0;levelClear=0;levelIntro=200;nextWave=0;rushDone=false;nextCloud=500;buildDecor((stage-1)%NL);palA=palB=(stage-1)%NL;palMix=1;SFX.levelStart();music('main');
  if(dailyRun)say('DAILY HIVE  ·  '+c.label+'  ·  x'+c.mult);else if(c.mult!==1)say(c.label+'  ·  SCORE x'+c.mult);}
 function say(s){msg=s;msgT=150;}
@@ -85,15 +86,16 @@ function say(s){msg=s;msgT=150;}
 // Written when you quit from the pause menu (and when the app is sent to the background),
 // cleared by any fresh start or by the run ending. The title's PLAY becomes RESUME while one exists.
 const CP_KEY='hs_checkpoint';
-function saveCheckpoint(){if(state!=='play')return;try{localStorage[CP_KEY]=JSON.stringify({stage,loop,score,lives:P.lives,wpn:P.wpn,lvl:P.lvl,bombs:P.bombs,contract:contractIx,daily:dailyRun,chainBest,when:Date.now()});}catch(e){}}
+function saveCheckpoint(){if(state!=='play')return;try{localStorage[CP_KEY]=JSON.stringify({stage,loop,score,lives:P.lives,wpn:P.wpn,lvl:P.lvl,bombs:P.bombs,contract:contractIx,daily:dailyRun,chainBest,dex0:runDex0,when:Date.now()});}catch(e){}}
 function loadCheckpoint(){try{const c=JSON.parse(localStorage[CP_KEY]||'null');return c&&c.stage?c:null;}catch(e){return null;}}
 function clearCheckpoint(){try{localStorage.removeItem(CP_KEY);}catch(e){}}
 function quitToHome(){saveCheckpoint();paused=false;resumeCountdown=0;state='title';enemies=[];ebullets=[];bullets=[];pickups=[];parts=[];boss=null;bossAlive=false;bossWarn=0;levelClear=0;music('title');msgT=0;}
 function resumeRun(){const c=loadCheckpoint();if(!c)return false;
  contractIx=Math.min(CONTRACTS.length-1,c.contract|0);startStage=clamp(c.stage,1,16);wantDaily=false;start();
- stage=c.stage;loop=c.loop|0;score=c.score|0;chainBest=c.chainBest|0;dailyRun=c.daily||null;
+ stage=c.stage;loop=c.loop|0;score=c.score|0;chainBest=c.chainBest|0;dailyRun=c.daily||null;if(c.dex0!=null)runDex0=c.dex0|0;
  Object.assign(P,{lives:c.lives,wpn:c.wpn||'honey',lvl:c.lvl||1,bombs:c.bombs|0});
  buildDecor((stage-1)%NL);palA=palB=(stage-1)%NL;clearCheckpoint();say('RESUMED  \u00b7  WORLD '+((stage-1)%NL+1));return true;}
+function retryRun(){if(locked()){payOpen=true;return;}if(overDaily){wantDaily=true;start();}else playOrResume();}
 function playOrResume(){if(locked()){payOpen=true;return;}if(firstHelp())return;if(!resumeRun())start();}
 function sparks(x,y,c,n=8,sp=9){for(let i=0;i<n;i++){const a=R(0,Math.PI*2),s=R(sp*.5,sp);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:R(8,18),c,r:R(1,2),spark:1});}}
 let muzzle=[];function flashMuzzle(x,y,c){muzzle.push({x,y,c,l:4});}

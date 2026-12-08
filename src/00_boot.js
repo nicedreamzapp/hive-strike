@@ -89,8 +89,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)fitSoon();
 fit();
 const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyP')paused=!paused;if(e.code==='Escape'&&state==='play'){if(paused)quitToHome();else paused=true;}if(e.code==='KeyL'){setLow(!LOW);say('DETAIL '+(LOW?'LOW':'FULL'));}if(e.code==='Minus'){VOL=Math.max(0,+(VOL-.05).toFixed(2));localStorage.hs_vol=VOL;applyVol();say('VOLUME '+Math.round(VOL*100)+'%');}if(e.code==='Equal'){VOL=Math.min(1,+(VOL+.05).toFixed(2));localStorage.hs_vol=VOL;applyVol();say('VOLUME '+Math.round(VOL*100)+'%');}if(e.code==='KeyN')musicToggle();if(e.code==='KeyM')sfxToggle();if(dexOpen){if(e.code==='Escape'||e.code==='KeyD')dexOpen=false;else if(e.code==='ArrowLeft')dexPage(-1);else if(e.code==='ArrowRight')dexPage(1);else if(e.code==='Enter'||e.code==='Space')dexPick=null;return;}
  if(state!=='play'&&e.code==='KeyD'){dexOpen=true;return;}
- if(state!=='play'){if(e.code==='ArrowLeft')pickStage(startStage-1);if(e.code==='ArrowRight')pickStage(startStage+1);if(/^Digit[1-8]$/.test(e.code))pickStage(+e.code.slice(5));}
-if(state!=='play'&&(e.code==='Enter'||e.code==='Space')){if(state==='over'&&t-overT<OVER_LOCK)return;if(state==='won')continueGame();else if(!armed){arm();}else start();}});
+ if(state!=='play'&&!overLocked()){if(e.code==='ArrowLeft')pickStage(startStage-1);if(e.code==='ArrowRight')pickStage(startStage+1);if(/^Digit[1-8]$/.test(e.code))pickStage(+e.code.slice(5));}
+if(state!=='play'&&(e.code==='Enter'||e.code==='Space')){if(overLocked())return;if(state==='won')continueGame();else if(!armed){arm();}else if(state==='over')retryRun();else playOrResume();}});
 addEventListener('keyup',e=>keys[e.code]=0);
 let touch=null,target=null,lastMove=0;
 let touchMode=(navigator.maxTouchPoints||0)>0&&matchMedia('(pointer:coarse)').matches;
@@ -128,7 +128,7 @@ C.addEventListener('pointerdown',e=>{const isT=e.pointerType==='touch',p=ptr(e),
  audioWake();
  if(inBtn(raw,BTN.music)){musicToggle();return;}
  if(inBtn(raw,BTN.sfx)){sfxToggle();return;}
- if(state==='over'&&t-overT<OVER_LOCK)return;   // a stray tap right after dying must not start a new run
+ if(overLocked())return;   // a stray tap right after dying must not start a new run
  if(state==='play'&&paused){if(inBtn(raw,PBTN.quit)){quitToHome();click(900,.02);return;}if(inBtn(raw,PBTN.resume)){paused=false;return;}}
  if(isT&&state==='play'){
   if(inBtn(raw,TBTN.pause)){if(resumeCountdown>0){resumeCountdown=0;paused=false;}else paused=!paused;return;}
@@ -151,10 +151,11 @@ C.addEventListener('pointerdown',e=>{const isT=e.pointerType==='touch',p=ptr(e),
   if(trialBtnShown()&&inBtn(raw,TRIALB)){payOpen=true;click(1200,.02);return;}   // the in-app purchase, reachable from launch (see 22_store.js)
   for(const k of ['help','dex']){if(inBtn(raw,CBTN[k])){holdBtn=k;holdT=t;return;}}
   if(!armed)arm();
-  if(state==='over'&&inBtn(raw,OVERB)){playOrResume();return;}
+  if(state==='over'&&inBtn(raw,OVERB)){retryRun();return;}
   for(let i=0;i<16;i++){if(inBtn(raw,WCHIP(i))){const again=startStage===i+1&&i+1<=unlocked;pickStage(i+1);if(again){if(firstHelp())return;start();}return;}}   // tap picks a world, tapping it again flies
   if(inBtn(raw,CBTN.play)){playOrResume();return;}
   if(state==='won'){continueGame();return;}
+  if(state==='over')return;   // on the game-over card only RETRY / PLAY / a world start a run, never a stray tap
   playOrResume();return;}
  // a finger landing is how you MOVE on a phone -- only a mouse click means "bomb"
  if(!isT)wantBomb=1;});

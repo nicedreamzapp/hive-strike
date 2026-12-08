@@ -18,9 +18,9 @@ function padTick(){
   if(startBtn&&!PAD._start){if(resumeCountdown>0){resumeCountdown=0;paused=false;}else paused=!paused;}}
  else{
   const lr=(PAD.x>.5?1:PAD.x<-.5?-1:0);
-  if(lr&&!PAD._lr)pickStage(startStage+lr);
+  if(lr&&!PAD._lr&&!overLocked())pickStage(startStage+lr);
   PAD._lr=lr;
-  if(ok&&!PAD._ok&&!(state==='over'&&t-overT<OVER_LOCK)){audioWake();if(state==='won')continueGame();else if(!armed)arm();else start();}
+  if(ok&&!PAD._ok&&!overLocked()){audioWake();if(state==='won')continueGame();else if(!armed)arm();else if(state==='over')retryRun();else playOrResume();}
  }
  PAD._bomb=bomb;PAD._start=startBtn;PAD._ok=ok;
 }
