@@ -152,7 +152,7 @@ C.addEventListener('pointerdown',e=>{const isT=e.pointerType==='touch',p=ptr(e),
   for(const k of ['help','dex']){if(inBtn(raw,CBTN[k])){holdBtn=k;holdT=t;return;}}
   if(!armed)arm();
   if(state==='over'&&inBtn(raw,OVERB)){retryRun();return;}
-  for(let i=0;i<16;i++){if(inBtn(raw,WCHIP(i))){const again=startStage===i+1&&i+1<=unlocked;pickStage(i+1);if(again){if(firstHelp())return;start();}return;}}   // tap picks a world, tapping it again flies
+  for(let i=0;i<16;i++){if(inBtn(raw,WCHIP(i))){const again=startStage===i+1&&i+1<=unlocked;pickStage(i+1);if(again){if(locked()){payOpen=true;return;}if(firstHelp())return;start();}return;}}   // tap picks a world, tapping it again flies
   if(inBtn(raw,CBTN.play)){playOrResume();return;}
   if(state==='won'){continueGame();return;}
   if(state==='over')return;   // on the game-over card only RETRY / PLAY / a world start a run, never a stray tap

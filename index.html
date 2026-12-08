@@ -58,7 +58,7 @@ const FONT='"Avenir Next Condensed","Futura","Arial Narrow","Helvetica Neue",san
 // stamped by tools/assemble.py from the version in package.json and the git commit --
 // never edit by hand. It is how you tell at a glance whether the phone in your hand is
 // running the same build as the one next to it.
-const BUILD='v1.5.3  ·  8215bb9+  ·  Dec 8';
+const BUILD='v1.5.3  ·  f8e63e5+  ·  Dec 8';
 // The play field is a fixed 2:3 portrait box. In a wide or square window -- an unfolded iPhone Duo,
 // an iPad in landscape, Split View, a Stage Manager window -- that leaves big flat bars beside it.
 // The backdrop fills them with a soft, dim, live echo of the field itself (the current world's art
@@ -174,7 +174,7 @@ C.addEventListener('pointerdown',e=>{const isT=e.pointerType==='touch',p=ptr(e),
   for(const k of ['help','dex']){if(inBtn(raw,CBTN[k])){holdBtn=k;holdT=t;return;}}
   if(!armed)arm();
   if(state==='over'&&inBtn(raw,OVERB)){retryRun();return;}
-  for(let i=0;i<16;i++){if(inBtn(raw,WCHIP(i))){const again=startStage===i+1&&i+1<=unlocked;pickStage(i+1);if(again){if(firstHelp())return;start();}return;}}   // tap picks a world, tapping it again flies
+  for(let i=0;i<16;i++){if(inBtn(raw,WCHIP(i))){const again=startStage===i+1&&i+1<=unlocked;pickStage(i+1);if(again){if(locked()){payOpen=true;return;}if(firstHelp())return;start();}return;}}   // tap picks a world, tapping it again flies
   if(inBtn(raw,CBTN.play)){playOrResume();return;}
   if(state==='won'){continueGame();return;}
   if(state==='over')return;   // on the game-over card only RETRY / PLAY / a world start a run, never a stray tap
