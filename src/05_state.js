@@ -66,11 +66,17 @@ const dailyContract=()=>CONTRACTS[1+seededPick(dayKey(),CONTRACTS.length-1)];
 const dailyBest=()=>+localStorage['hs_daily'+dayKey()]||0;
 function endRun(){clearCheckpoint();statSave();if(dailyRun&&score>dailyBest())localStorage['hs_daily'+dayKey()]=score;}
 
-function start(){clearCheckpoint();STAT.runs++;statSave();learned.clear();POPS.length=0;ann=null;hitstop=0;slowmo=0;frenzy=0;frenzyKills=0;collapse=0;blackout=0;blackoutStage=0;factT=0;chain=0;chainT=0;chainBest=0;grazed=0;nextExt=0;state='play';score=0;stage=startStage;stageT=0;loop=0;bossAlive=false;boss=null;bullets=[];ebullets=[];enemies=[];pickups=[];parts=[];Object.assign(P,{x:W/2,y:H-100,lives:5,wpn:'honey',lvl:1,bombs:3,inv:120,fireT:0,dead:0,webbed:0});
+// the game-over card: when the run ended (taps are ignored for OVER_LOCK frames so a thumb that was
+// still dodging can't restart by accident), whether it beat the high score, and the Bug-Dex cards it found
+const OVER_LOCK=60,OVERB={x:W/2-80,y:410,w:160,h:38};let overT=-1e9,overBest=false,overDex=0,runDex0=0;
+const dexFound=()=>{try{return DEX.filter(d=>d.n()>0).length;}catch(e){return 0;}};
+function start(){clearCheckpoint();runDex0=dexFound();STAT.runs++;statSave();learned.clear();POPS.length=0;ann=null;hitstop=0;slowmo=0;frenzy=0;frenzyKills=0;collapse=0;blackout=0;blackoutStage=0;factT=0;chain=0;chainT=0;chainBest=0;grazed=0;nextExt=0;state='play';score=0;stage=startStage;stageT=0;loop=0;bossAlive=false;boss=null;bullets=[];ebullets=[];enemies=[];pickups=[];parts=[];Object.assign(P,{x:W/2,y:H-100,lives:5,wpn:'honey',lvl:1,bombs:3,inv:120,fireT:0,dead:0,webbed:0});
  dailyRun=wantDaily?dayKey():null;wantDaily=false;
  const c=dailyRun?dailyContract():CONTRACTS[contractIx];MODS=c.mods;cmult=c.mult;
  if(dailyRun)stage=1;                                  // a daily score means nothing unless everyone starts at the door
  if(MODS.guard)P.bombs=DIFF.bombCap();if(MODS.nobomb)P.bombs=0;
+ // world 1 gives one extra bomb so the Hornet Queen isn't a wall for a brand-new player (12/8)
+ else if(stage===1)P.bombs=Math.min(DIFF.bombCap(),P.bombs+1);
  bossWarn=0;levelClear=0;levelIntro=200;nextWave=0;rushDone=false;nextCloud=500;buildDecor((stage-1)%NL);palA=palB=(stage-1)%NL;palMix=1;SFX.levelStart();music('main');
  if(dailyRun)say('DAILY HIVE  ·  '+c.label+'  ·  x'+c.mult);else if(c.mult!==1)say(c.label+'  ·  SCORE x'+c.mult);}
 function say(s){msg=s;msgT=150;}

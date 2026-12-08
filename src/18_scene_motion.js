@@ -536,7 +536,7 @@ function draw(){X.save();if(shake>0)X.translate(R(-shake,shake)*.4,R(-shake,shak
   X.textAlign='center';X.shadowColor='#000';X.shadowBlur=14;X.fillStyle='#ffd23f';X.font='bold 64px '+FONT;X.fillText('HIVE STRIKE',W/2,sp?66:200);X.shadowBlur=0;
   if(!sp)emboss(W/2,265,150,()=>bee(0,0,26,'#ffd23f','#1a1a1a','#fff'),{alt:0});
   X.fillStyle='#fff';X.font='14px '+FONT;
-  X.shadowColor='#000';X.shadowBlur=6;if(state==='won'){X.font='bold 30px '+FONT;X.fillStyle='#8dff9a';X.fillText('THE HIVE IS SAFE!',W/2,sp?158:320);X.font='14px '+FONT;X.fillStyle='#fff';X.fillText('all sixteen worlds cleared   ·   SCORE '+score+'   HI '+hi,W/2,sp?182:348);X.font='12px '+FONT;X.fillStyle='#cfe8ff';X.fillText('best chain x'+Math.min(8,1+Math.floor(chainBest/6))+'  ('+chainBest+' kills)   ·   '+grazed+' grazes',W/2,sp?204:368);}else if(state==='over'){X.font='bold 26px '+FONT;X.fillStyle='#ff4d6d';X.fillText('THE HIVE HAS FALLEN',W/2,sp?306:320);X.font='14px '+FONT;X.fillStyle='#fff';X.fillText('SCORE '+score+'   HI '+hi+'   LEVEL '+stage,W/2,sp?332:348);X.font='12px '+FONT;X.fillStyle='#cfe8ff';X.fillText('best chain x'+Math.min(8,1+Math.floor(chainBest/6))+'  ('+chainBest+' kills)   ·   '+grazed+' grazes',W/2,sp?352:368);}
+  X.shadowColor='#000';X.shadowBlur=6;if(state==='won'){X.font='bold 30px '+FONT;X.fillStyle='#8dff9a';X.fillText('THE HIVE IS SAFE!',W/2,sp?158:320);X.font='14px '+FONT;X.fillStyle='#fff';X.fillText('all sixteen worlds cleared   ·   SCORE '+score+'   HI '+hi,W/2,sp?182:348);X.font='12px '+FONT;X.fillStyle='#cfe8ff';X.fillText('best chain x'+Math.min(8,1+Math.floor(chainBest/6))+'  ('+chainBest+' kills)   ·   '+grazed+' grazes',W/2,sp?204:368);}else if(state==='over')drawOverCard();
   else{X.font='bold 16px '+FONT;X.lineJoin='round';X.strokeStyle='rgba(0,0,0,.85)';X.lineWidth=3.5;X.strokeText('sixteen worlds. sixteen bosses. seventy-five bugs. one bee.',W/2,sp?94:335);X.fillText('sixteen worlds. sixteen bosses. seventy-five bugs. one bee.',W/2,sp?94:335);}
   drawTitleUI(sp);
   X.shadowBlur=0;}
@@ -546,6 +546,25 @@ function draw(){X.save();if(shake>0)X.translate(R(-shake,shake)*.4,R(-shake,shak
   const pill=(b,txt,col,fill)=>{X.fillStyle=fill;X.beginPath();X.roundRect(b.x,b.y,b.w,b.h,20);X.fill();X.strokeStyle=col;X.lineWidth=1.5;X.stroke();X.fillStyle=col;X.font='bold 15px '+FONT;X.fillText(txt,b.x+b.w/2,b.y+26);};
   pill(PBTN.resume,'RESUME','#1a1400','rgba(255,210,63,.9)');pill(PBTN.quit,'QUIT TO HOME','#fff','rgba(0,0,0,.35)');
   X.font='10px '+FONT;X.fillStyle='rgba(255,255,255,.6)';X.fillText(touchMode?'quit keeps your place: PLAY on the home screen picks it back up':'P resumes  \u00b7  ESC quits and keeps your place',W/2,H/2+140);X.shadowBlur=0;}
+}
+// game-over card (12/8): a dark glass card so the words never sit on the bee's face in the painting,
+// NEW BEST when it is one, the Bug-Dex cards this run found, and a real RETRY button (OVERB).
+// The button stays dim for the first second, the same second that taps are ignored (OVER_LOCK).
+function drawOverCard(){
+ const x0=64,y0=282,w=W-128,h=176,ready=t-overT>=OVER_LOCK;
+ X.save();X.shadowBlur=0;X.fillStyle='rgba(4,10,20,.78)';X.beginPath();X.roundRect(x0,y0,w,h,16);X.fill();
+ X.strokeStyle='rgba(255,77,109,.55)';X.lineWidth=1.4;X.stroke();
+ X.textAlign='center';X.shadowColor='#000';X.shadowBlur=4;
+ if(overBest){X.font='bold 13px '+FONT;X.fillStyle='#ffd23f';X.fillText('\u2605  NEW BEST  \u2605',W/2,y0+22);}
+ X.font='bold 26px '+FONT;X.fillStyle='#ff4d6d';X.fillText('THE HIVE HAS FALLEN',W/2,y0+50);
+ X.font='bold 14px '+FONT;X.fillStyle='#fff';X.fillText('SCORE '+score+'   HI '+hi+'   LEVEL '+stage,W/2,y0+74);
+ X.font='12px '+FONT;X.fillStyle='#cfe8ff';X.fillText('best chain x'+Math.min(8,1+Math.floor(chainBest/6))+'  ('+chainBest+' kills)   \u00b7   '+grazed+' grazes',W/2,y0+94);
+ X.font='bold 12px '+FONT;X.fillStyle=overDex>0?'#8dff9a':'rgba(207,232,255,.7)';
+ X.fillText(overDex>0?('BUG-DEX  +'+overDex+(overDex===1?' NEW CARD':' NEW CARDS')):'BUG-DEX  no new cards this run',W/2,y0+116);
+ const b=OVERB;X.shadowBlur=0;X.globalAlpha=ready?1:.45;
+ X.fillStyle='rgba(255,210,63,.94)';X.beginPath();X.roundRect(b.x,b.y,b.w,b.h,b.h/2);X.fill();X.strokeStyle='rgba(255,236,160,.95)';X.lineWidth=1.4;X.stroke();
+ X.fillStyle='#1a1400';X.font='bold 16px '+FONT;X.fillText('RETRY',b.x+b.w/2,b.y+b.h/2+6);
+ X.restore();
 }
 buildDecor(0);
 

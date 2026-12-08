@@ -106,15 +106,21 @@ function drawPaywall(){
  {const hs=SPR.hero;X.save();X.translate(W/2,58);X.globalAlpha=.92;if(hs&&hs.width)drawSprite(hs,64,0);else bee(0,0,20,'#ffd23f','#1a1a1a','#fff');X.restore();}
  const rows=[['All sixteen worlds','and all sixteen bosses'],['Every bug in the Bug-Dex','all ninety-one of them'],['No adverts, ever','and nothing else to buy'],['One payment','not a subscription']];
  let y=206;
+ // the list is one left-aligned block, centred as a whole (it used to hug the left edge, right half empty)
+ let bw=0;for(const r of rows){X.font='bold 14px '+FONT;bw=Math.max(bw,X.measureText('•  '+r[0]).width);X.font='12px '+FONT;bw=Math.max(bw,20+X.measureText(r[1]).width);}
+ const bx=Math.round((W-bw)/2);
  for(const r of rows){X.textAlign='left';X.font='bold 14px '+FONT;X.strokeStyle='rgba(0,0,0,.85)';X.lineWidth=3;
-  X.strokeText('•  '+r[0],46,y);X.fillStyle='#fff';X.fillText('•  '+r[0],46,y);
-  X.font='12px '+FONT;X.strokeText(r[1],66,y+17);X.fillStyle='rgba(200,225,255,.85)';X.fillText(r[1],66,y+17);y+=44;}
+  X.strokeText('•  '+r[0],bx,y);X.fillStyle='#fff';X.fillText('•  '+r[0],bx,y);
+  X.font='12px '+FONT;X.strokeText(r[1],bx+20,y+17);X.fillStyle='rgba(200,225,255,.85)';X.fillText(r[1],bx+20,y+17);y+=44;}
  X.textAlign='center';
  // the price, big
  line(STORE.price,432,46,'#ffd23f',5);
  line('once, forever',458,13,'#cfe8ff',3);
  const pill=(b,txt,fg,bg,edge)=>{X.fillStyle=bg;X.beginPath();X.roundRect(b.x,b.y,b.w,b.h,b.h/2);X.fill();X.strokeStyle=edge;X.lineWidth=1.4;X.stroke();
-  X.fillStyle=fg;X.font='bold '+(b.h>44?17:13)+'px '+FONT;X.strokeStyle='rgba(0,0,0,.6)';X.lineWidth=2.5;X.strokeText(txt,b.x+b.w/2,b.y+b.h/2+5);X.fillText(txt,b.x+b.w/2,b.y+b.h/2+5);};
+  X.fillStyle=fg;X.font='bold '+(b.h>44?17:13)+'px '+FONT;
+  // dark words on the yellow pill: a dark stroke + shadow smeared them (12/8 audit), so draw them clean
+  if(fg==='#1a1400'){X.save();X.shadowColor='transparent';X.shadowBlur=0;X.fillText(txt,b.x+b.w/2,b.y+b.h/2+6);X.restore();}
+  else{X.strokeStyle='rgba(0,0,0,.6)';X.lineWidth=2.5;X.strokeText(txt,b.x+b.w/2,b.y+b.h/2+5);X.fillText(txt,b.x+b.w/2,b.y+b.h/2+5);}};
  pill(PAYB.buy,STORE.busy?'ONE MOMENT...':'UNLOCK FOR '+STORE.price,'#1a1400','rgba(255,210,63,.94)','rgba(255,236,160,.95)');
  if(locked())pill({x:W/2-90,y:PAYB.restore.y,w:180,h:PAYB.restore.h},'RESTORE PURCHASE','#fff','rgba(0,0,0,.35)','rgba(255,255,255,.55)');
  else{pill(PAYB.restore,'RESTORE','#fff','rgba(0,0,0,.35)','rgba(255,255,255,.55)');pill(PAYB.later,'NOT YET','#fff','rgba(0,0,0,.35)','rgba(255,255,255,.55)');}

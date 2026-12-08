@@ -70,7 +70,7 @@ function hitPlayer(){if(P.inv>0||P.dead)return;
   if(DIFF.savePain()&&P.lvl>1){P.lvl--;say('SAVED \u2014 BUT THE SWARM THINNED');}else say('AUTO SWARM CALL!');
   return;}breakChain();P.lives--;P.dead=90;shake=20;stop(10);buzz('heavy');boom(P.x,P.y,'#ffd166',40,7);noise(.7,.05,1400,.6,200,'lowpass');swell(90,.9,'sine',.08,.05,40);
  P.lvl=Math.max(1,P.lvl-1);ebullets=[];
- if(P.lives<0){state='over';music('title');endRun();if(score>hi){hi=score;localStorage.hs_hi=hi;}}}
+ if(P.lives<0){state='over';overT=t;overBest=score>hi&&score>0;overDex=Math.max(0,dexFound()-runDex0);music('title');endRun();if(score>hi){hi=score;localStorage.hs_hi=hi;}}}
 
 
 // ---------- juice: the game showing you what just happened ----------

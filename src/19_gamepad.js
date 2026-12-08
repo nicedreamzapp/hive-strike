@@ -13,15 +13,15 @@ function padTick(){
  PAD.y=Math.max(-1,Math.min(1,dz(g.axes[1]||0)+(dd?1:0)-(du?1:0)));
  PAD.slow=(pressed(6)||pressed(4))?1:0;                        // LT / LB = precision move
  const bomb=(pressed(0)||pressed(1)||pressed(5)||pressed(7))?1:0;  // A / B / RB / RT = bomb
- const start=pressed(9)?1:0, ok=(pressed(0)||pressed(9))?1:0;
+ const startBtn=pressed(9)?1:0, ok=(pressed(0)||pressed(9))?1:0;
  if(state==='play'){if(bomb&&!PAD._bomb)wantBomb=1;
-  if(start&&!PAD._start){if(resumeCountdown>0){resumeCountdown=0;paused=false;}else paused=!paused;}}
+  if(startBtn&&!PAD._start){if(resumeCountdown>0){resumeCountdown=0;paused=false;}else paused=!paused;}}
  else{
   const lr=(PAD.x>.5?1:PAD.x<-.5?-1:0);
   if(lr&&!PAD._lr)pickStage(startStage+lr);
   PAD._lr=lr;
-  if(ok&&!PAD._ok){audioWake();if(state==='won')continueGame();else if(!armed)arm();else start();}
+  if(ok&&!PAD._ok&&!(state==='over'&&t-overT<OVER_LOCK)){audioWake();if(state==='won')continueGame();else if(!armed)arm();else start();}
  }
- PAD._bomb=bomb;PAD._start=start;PAD._ok=ok;
+ PAD._bomb=bomb;PAD._start=startBtn;PAD._ok=ok;
 }
 
