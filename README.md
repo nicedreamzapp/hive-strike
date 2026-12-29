@@ -150,3 +150,15 @@ icons, store graphics and the Hive Strike name are not open licensed (all rights
 Dreamz LLC), so a copy of the game cannot be republished to the app stores; the exact list is in [ASSETS-LICENSE.md](ASSETS-LICENSE.md).
 
 <img src="https://raw.githubusercontent.com/nicedreamzapp/hive-strike/9192cca5f3dc82865cbc02a85c05956721677030/assets/readme/s04-rule.svg" width="100%" alt="">
+
+<!-- ND-MORE:START -->
+
+---
+
+### More from Nice Dreamz LLC
+
+This project is one of many open source tools, apps and hardware builds from Nice Dreamz LLC.
+
+**[See every project and app →](https://nicedreamzwholesale.com/software/)** · [This project's page](https://nicedreamzwholesale.com/software/hive-strike/) · [Local AI models](https://nicedreamzwholesale.com/software/local-ai-models/) · [Work with me](https://nicedreamzwholesale.com/software/work-with-me/) · [claude-code-local](https://github.com/nicedreamzapp/claude-code-local)
+
+<!-- ND-MORE:END -->
